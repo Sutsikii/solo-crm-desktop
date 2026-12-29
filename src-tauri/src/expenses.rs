@@ -6,7 +6,7 @@
 //! Les dépenses n'entrent ni dans le chiffre d'affaires ni dans les cotisations :
 //! en micro-entreprise, elles ne sont pas déductibles.
 
-use std::path::{Component, Path, PathBuf};
+use std::path::Path;
 
 use rusqlite::{params, Connection};
 use serde::Deserialize;
@@ -16,7 +16,7 @@ use tauri::State;
 
 use crate::billing::parse_payment_method;
 use crate::db::*;
-use crate::specs::{read_upload, safe_extension, Upload};
+use crate::specs::{document_path, read_upload, safe_extension, Upload};
 
 /// Catégories (libellés dans src/lib/expenses.ts).
 const CATEGORIES: &[&str] = &[
@@ -203,13 +203,6 @@ fn document_key(conn: &Connection, id: &str) -> R<Option<String>> {
     let uid = user_id(conn)?;
     let e = row(conn, "SELECT documentKey FROM expense WHERE id = ? AND userId = ?", [id, &uid])?.ok_or(NOT_FOUND)?;
     Ok(get_str(&e, "documentKey"))
-}
-
-/// Chemin d'une clé (relatif simple : une base importée ne peut pas désigner un
-/// fichier hors du dossier des documents).
-fn document_path(files: &Path, key: &str) -> Option<PathBuf> {
-    let rel = Path::new(key);
-    rel.components().all(|c| matches!(c, Component::Normal(_))).then(|| files.join(rel))
 }
 
 fn remove_file(files: &Path, key: Option<String>) {

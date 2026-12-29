@@ -153,7 +153,7 @@ export default function SettingsPage() {
             <TabsContent value="paperless">
               <Section
                 title="Paperless-ngx"
-                description="Archive automatiquement factures, avoirs et devis dans ton Paperless, sur le réseau local."
+                description="Archive automatiquement factures, avoirs et devis dans votre Paperless, sur le réseau local."
               >
                 <PaperlessSettingsForm config={appConfig} />
               </Section>

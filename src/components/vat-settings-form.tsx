@@ -61,7 +61,7 @@ export function VatSettingsForm({ initial }: Props) {
         <FieldDescription>
           {enabled
             ? "Les devis et factures datés d'avant ce jour restent en franchise."
-            : "À changer seulement si tu dépasses le seuil de TVA ou si tu as choisi d'y renoncer."}
+            : "À changer seulement si vous dépassez le seuil de TVA ou si vous avez choisi d'y renoncer."}
         </FieldDescription>
       </Field>
 

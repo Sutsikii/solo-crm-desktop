@@ -143,7 +143,7 @@ export function CompanySettingsForm({ initial }: Props) {
           placeholder="Ex : 30"
         />
         <p className="text-xs text-muted-foreground mt-1">
-          Proposé pour la facture d&apos;acompte quand tu convertis un devis.
+          Proposé pour la facture d&apos;acompte quand vous convertissez un devis.
         </p>
       </Field>
 

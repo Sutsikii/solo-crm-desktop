@@ -408,7 +408,7 @@ fn sync_sent(
 /// (reçus et envoyés). `contact_ids` restreint la synchro à certains contacts.
 fn sync_inbox(state: &AppState, lookback_days: i64, contact_ids: Option<Vec<String>>) -> R<InboxSyncResult> {
     let (Some(user), Some(pass)) = (env("GMAIL_USER"), env("GMAIL_APP_PASSWORD")) else {
-        return Err("GMAIL_USER / GMAIL_APP_PASSWORD manquants".into());
+        return Err("Messagerie non configurée : ajoutez votre adresse Gmail et son mot de passe d'application dans Paramètres > Messagerie.".into());
     };
     let me = user.trim().to_lowercase();
 

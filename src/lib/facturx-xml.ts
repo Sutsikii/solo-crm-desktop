@@ -402,6 +402,7 @@ ${paymentMeansXml}${taxesXml}
 /** Données manquantes pour une facture électronique valide, à afficher avant l'envoi. */
 export function facturXWarnings(data: FacturXInvoiceData): string[] {
   const w: string[] = []
+  if (!data.seller.name.trim()) w.push("Votre nom ou raison sociale n'est pas renseigné (Paramètres > Entreprise).")
   if (!sirenOf(data.seller.siret)) w.push("Votre SIRET n'est pas renseigné (Paramètres > Entreprise).")
   if (!data.seller.address?.postalCode || !data.seller.address?.city)
     w.push("Votre adresse est incomplète (Paramètres > Entreprise).")

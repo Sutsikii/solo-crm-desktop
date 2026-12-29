@@ -110,7 +110,7 @@ export function QuoteConvertDialog({
           <DialogHeader>
             <DialogTitle>Convertir en facture</DialogTitle>
             <DialogDescription>
-              Une facture brouillon est créée, liée au devis, et le devis passe en « Accepté ». Tu pourras la
+              Une facture brouillon est créée, liée au devis, et le devis passe en « Accepté ». Vous pourrez la
               relire avant de l&apos;envoyer.
             </DialogDescription>
           </DialogHeader>

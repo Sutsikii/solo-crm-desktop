@@ -16,7 +16,11 @@ use crate::db::*;
 #[tauri::command(async)]
 pub fn get_session(state: State<'_, AppState>) -> R<Value> {
     let conn = lock(&state)?;
-    let user = current_user(&conn)?;
+    let mut user = current_user(&conn)?;
+    // Identité affichée dans la barre latérale : celle des Paramètres > Entreprise.
+    let me = issuer(&conn, &user)?;
+    user.insert("name".into(), me["name"].clone());
+    user.insert("email".into(), me["email"].clone());
     Ok(json!({ "user": user }))
 }
 
