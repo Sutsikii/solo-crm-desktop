@@ -2,6 +2,7 @@ import React, { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { updateContact, deleteContact, addContactNote, loadMoreContactEvents } from "@/app/actions/contacts"
+import { PLATFORM } from "@/lib/platform"
 import { ContactDocuments } from "@/components/contact-documents"
 import { DeleteActivityButton } from "@/components/delete-activity-button"
 import { ContactSpecifications } from "@/components/contact-specifications"
@@ -688,7 +689,7 @@ export function ContactDetailForm({
                       }}
                     />
                     <div className="flex items-center justify-between">
-                      <span className="text-xs text-muted-foreground">Ctrl + Entrée pour envoyer</span>
+                      <span className="text-xs text-muted-foreground">{PLATFORM === "macos" ? "⌘ + Entrée" : "Ctrl + Entrée"} pour envoyer</span>
                       <Button
                         type="button"
                         size="sm"
@@ -806,7 +807,7 @@ export function ContactDetailForm({
                   }}
                 />
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Ctrl + Entrée pour envoyer</span>
+                  <span className="text-xs text-muted-foreground">{PLATFORM === "macos" ? "⌘ + Entrée" : "Ctrl + Entrée"} pour envoyer</span>
                   <Button
                     type="button"
                     size="sm"

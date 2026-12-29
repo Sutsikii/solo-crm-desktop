@@ -46,6 +46,8 @@
     "targets": [
       "nsis"
     ],
+    "category": "Business",
+    "shortDescription": "CRM de bureau pour indépendants",
     "createUpdaterArtifacts": true,
     "icon": [
       "icons/32x32.png",

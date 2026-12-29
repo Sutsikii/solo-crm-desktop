@@ -5,7 +5,7 @@
 //!
 //! Chaque message lance `claude -p` en streaming (stream-json) avec :
 //! - aucun outil intégré (`--tools ""`), seulement le serveur MCP de l'app
-//!   (`solo-crm.exe --mcp-server`, voir mcp.rs) qui expose les outils en
+//!   (`solo-crm --mcp-server`, voir mcp.rs) qui expose les outils en
 //!   lecture seule de tools.rs ;
 //! - notre prompt système, et `--resume <session>` pour suivre la conversation.
 //!
@@ -25,11 +25,13 @@ use super::{tools, CANCEL, EVENT};
 use crate::db::*;
 use crate::mail::env;
 
-/// Chemin de claude.exe imposé dans les paramètres (facultatif).
+/// Chemin de Claude Code imposé dans les paramètres (facultatif).
 pub const CLI_PATH_KEY: &str = "CLAUDE_CLI_PATH";
 /// Modèle en mode abonnement : opus, sonnet, haiku ou vide (celui de Claude Code).
 pub const CLI_MODEL_KEY: &str = "ASSISTANT_CLI_MODEL";
 const SERVER: &str = "solocrm";
+#[cfg(not(windows))]
+const INSTALL_SH: &str = "curl -fsSL https://claude.ai/install.sh | bash";
 #[cfg(windows)]
 const INSTALL_PS1: &str = "irm https://claude.ai/install.ps1 | iex";
 
@@ -41,9 +43,49 @@ pub(super) fn no_window(cmd: &mut Command) -> &mut Command {
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     cmd.creation_flags(CREATE_NO_WINDOW)
 }
+/// Lancée depuis le Dock ou un menu, l'app n'hérite pas du PATH du terminal : on le
+/// complète, sinon une CLI installée par npm ou Homebrew ne trouve pas `node`.
 #[cfg(not(windows))]
 pub(super) fn no_window(cmd: &mut Command) -> &mut Command {
+    if let Ok(path) = std::env::join_paths(search_dirs()) {
+        cmd.env("PATH", path);
+    }
     cmd
+}
+
+/// Dossiers du PATH, plus ceux où s'installent les CLI sous macOS et Linux.
+pub(super) fn search_dirs() -> Vec<PathBuf> {
+    let mut dirs: Vec<PathBuf> = std::env::var_os("PATH").map(|p| std::env::split_paths(&p).collect()).unwrap_or_default();
+    if cfg!(not(windows)) {
+        let home = std::env::var_os("HOME").map(PathBuf::from);
+        let extra = home
+            .iter()
+            .flat_map(|h| [h.join(".local/bin"), h.join(".npm-global/bin")])
+            .chain(["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin"].map(PathBuf::from));
+        for dir in extra {
+            if !dirs.contains(&dir) {
+                dirs.push(dir);
+            }
+        }
+    }
+    dirs
+}
+
+/// Lance un script d'installation officiel sans terminal et attend sa fin.
+#[cfg(not(windows))]
+pub(super) fn run_install_script(script: &str) -> R<()> {
+    // pipefail : un échec de curl compte, au lieu d'un script vide « réussi ».
+    let out = no_window(&mut Command::new("bash"))
+        .args(["-c", &format!("set -o pipefail; {script}")])
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| format!("Impossible de lancer l'installation : {e}"))?;
+    if out.status.success() {
+        return Ok(());
+    }
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    let detail = stderr.lines().rev().map(str::trim).find(|l| !l.is_empty()).unwrap_or("raison inconnue");
+    Err(format!("L'installation a échoué : {}", detail.chars().take(300).collect::<String>()))
 }
 
 /// Ouvre une fenêtre de console visible (installation, connexion).
@@ -62,7 +104,7 @@ fn exe_name() -> &'static str {
     }
 }
 
-/// Emplacements de claude.exe : réglage, installeur officiel, WinGet, npm, PATH.
+/// Emplacements de Claude Code : réglage, installeur officiel, WinGet, npm, PATH.
 pub fn find_claude() -> Option<PathBuf> {
     if let Some(p) = env(CLI_PATH_KEY).map(PathBuf::from).filter(|p| p.is_file()) {
         return Some(p);
@@ -79,9 +121,7 @@ pub fn find_claude() -> Option<PathBuf> {
     if let Some(roaming) = std::env::var_os("APPDATA").map(PathBuf::from) {
         candidates.push(roaming.join("npm").join("node_modules").join("@anthropic-ai").join("claude-code").join("bin").join(exe_name()));
     }
-    if let Some(path) = std::env::var_os("PATH") {
-        candidates.extend(std::env::split_paths(&path).map(|d| d.join(exe_name())));
-    }
+    candidates.extend(search_dirs().into_iter().map(|d| d.join(exe_name())));
     candidates.into_iter().find(|p| p.is_file())
 }
 
@@ -118,7 +158,7 @@ pub fn assistant_cli_status() -> Value {
     cli_status()
 }
 
-/// Lance l'installeur officiel de Claude Code dans une fenêtre PowerShell visible.
+/// Lance l'installeur officiel de Claude Code (fenêtre PowerShell visible sous Windows).
 #[tauri::command(async)]
 pub fn assistant_cli_install() -> R<()> {
     #[cfg(windows)]
@@ -134,7 +174,7 @@ pub fn assistant_cli_install() -> R<()> {
     }
     #[cfg(not(windows))]
     {
-        Err("Installation automatique disponible sous Windows uniquement : curl -fsSL https://claude.ai/install.sh | bash".into())
+        run_install_script(INSTALL_SH)
     }
 }
 

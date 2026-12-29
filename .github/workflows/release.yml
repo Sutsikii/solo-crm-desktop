@@ -1,7 +1,8 @@
 # Publie automatiquement une nouvelle version de Solo CRM à chaque fusion sur main :
-# incrémente la version (patch), construit l'installeur Windows signé, puis crée
-# la release publique sur Sutsikii/solo-crm (installeur + latest.json), exactement
-# comme `npm run release`.
+# incrémente la version (patch), construit et essaie les installeurs Windows, macOS
+# et Linux (installers.yml), puis crée la release publique sur Sutsikii/solo-crm
+# (installeurs + latest.json). Si un système échoue, rien n'est publié : relancer les
+# jobs en échec suffit, la version reste la même.
 #
 # Secrets du dépôt (Settings > Secrets and variables > Actions) :
 #   TAURI_SIGNING_PRIVATE_KEY           contenu de %USERPROFILE%\.tauri\solo-crm.key
@@ -60,17 +61,17 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-  release:
+  version:
     needs: secrets
     if: needs.secrets.outputs.ready == 'true'
-    runs-on: windows-latest
-    timeout-minutes: 60
-    defaults:
-      run:
-        shell: bash
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       RELEASE_REPO: Sutsikii/solo-crm
-    # Actions figées par empreinte : ce job a accès à la clé de signature.
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.commit.outputs.sha }}
+    # Actions figées par empreinte : ces jobs ont accès aux secrets de publication.
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -80,9 +81,6 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-          cache: npm
-
-      - run: npm ci
 
       - name: Choisir la version
         id: version
@@ -105,6 +103,7 @@ jobs:
           cat "$RUNNER_TEMP/notes.md"
 
       - name: Commiter la version sur main
+        id: commit
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -120,16 +119,58 @@ jobs:
               git pull --rebase origin main
             done
           fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          workspaces: src-tauri
+          name: notes
+          path: ${{ runner.temp }}/notes.md
+          overwrite: true
 
-      - name: Build signé et publication
+  installers:
+    needs: version
+    uses: ./.github/workflows/installers.yml
+    permissions:
+      contents: read
+    with:
+      ref: ${{ needs.version.outputs.sha }}
+      signed: true
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
+  publish:
+    needs: [version, installers]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RELEASE_REPO: Sutsikii/solo-crm
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: artifacts
+
+      - name: latest.json
+        run: node scripts/release-assets.mjs manifest artifacts release artifacts/notes/notes.md
+
+      # Brouillon tant que tous les fichiers ne sont pas envoyés, puis publiée d'un coup.
+      - name: Publier la release
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: node scripts/release.mjs "$(cat "$RUNNER_TEMP/notes.md")"
+        run: |
+          gh release create "v$VERSION" --repo "$RELEASE_REPO" --title "Solo CRM $VERSION" \
+            --notes-file artifacts/notes/notes.md release/*
+
+      - name: Repérer la version dans ce dépôt
+        run: |
+          git tag "v$VERSION"
+          git push origin "v$VERSION"

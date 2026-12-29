@@ -1,4 +1,4 @@
-// Thème de l'interface : le mode (clair, sombre ou celui de Windows) et la palette de
+// Thème de l'interface : le mode (clair, sombre ou celui du système) et la palette de
 // couleurs. Les choix sont gardés dans le stockage local de la fenêtre ; sur <html>,
 // la classe `dark` active les variables sombres et `data-palette` choisit la palette
 // (globals.css et palettes.css).

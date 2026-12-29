@@ -10,11 +10,13 @@ import { UpdateNotifier } from "@/components/update-notifier"
 import { ErrorNotice } from "@/components/error-notice"
 import { AssistantPanel } from "@/components/assistant/assistant-panel"
 import { QuickIdea } from "@/components/board/quick-idea"
+import { logStartup } from "@/lib/log"
 import { startPaperlessRenderer } from "@/lib/paperless-sync"
 import { startRecurringRunner } from "@/lib/recurring-runner"
 
 export default function MainLayout() {
   const { data: session } = useSession()
+  useEffect(() => logStartup(), [])
   // Synchro Paperless : PDF des documents émis rendus ici, envoyés par le backend.
   useEffect(() => startPaperlessRenderer(), [])
   // Factures récurrentes : brouillons des échéances arrivées.

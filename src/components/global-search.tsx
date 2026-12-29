@@ -9,6 +9,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
+import { shortcutLabel } from "@/lib/platform"
 import { Badge } from "@/components/ui/badge"
 import { globalSearch, type SearchResult } from "@/app/actions/search"
 import {
@@ -18,6 +19,8 @@ import {
   searchStatus,
   type SearchResultType,
 } from "@/lib/search-results"
+
+const SHORTCUT_LABEL = shortcutLabel("K")
 
 const ICONS: Record<SearchResultType, typeof User> = {
   contact: User,
@@ -79,8 +82,8 @@ export function GlobalSearch({ compact = false }: { compact?: boolean }) {
       {compact ? (
         <button
           onClick={() => setOpen(true)}
-          aria-label="Rechercher (Ctrl+K)"
-          title="Rechercher (Ctrl+K)"
+          aria-label={`Rechercher (${SHORTCUT_LABEL})`}
+          title={`Rechercher (${SHORTCUT_LABEL})`}
           className="text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent flex size-8 items-center justify-center rounded-lg transition-colors"
         >
           <Search className="size-[18px]" strokeWidth={1.75} />
@@ -93,7 +96,7 @@ export function GlobalSearch({ compact = false }: { compact?: boolean }) {
         <Search className="size-4 shrink-0 opacity-80" strokeWidth={1.75} />
         <span className="flex-1 text-left">Rechercher</span>
         <kbd className="bg-background text-muted-foreground hidden rounded-md border px-1.5 py-px font-mono text-[11px] sm:inline-block">
-          Ctrl K
+          {SHORTCUT_LABEL}
         </kbd>
       </button>
       )}

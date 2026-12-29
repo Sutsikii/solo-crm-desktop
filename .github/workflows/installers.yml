@@ -1,0 +1,129 @@
+# Construit les installeurs Windows, macOS et Linux, puis lance chaque app installée
+# pour vérifier que l'interface s'affiche (scripts/smoke-test.sh).
+#   - sur les pull requests qui touchent à Rust, aux dépendances ou à la publication :
+#     installeurs non signés, à télécharger dans l'onglet Actions pour essayer ;
+#   - appelé par release.yml avec `signed: true` : installeurs publiés.
+name: Installeurs
+
+on:
+  pull_request:
+    paths:
+      - "src-tauri/**"
+      - "scripts/**"
+      - "package-lock.json"
+      - ".github/workflows/installers.yml"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+      signed:
+        type: boolean
+        default: false
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY:
+        required: true
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            runner: windows-latest
+            bundles: src-tauri/target/release/bundle
+          # Une seule app pour les Mac Apple Silicon et Intel.
+          - name: macos
+            runner: macos-latest
+            target: universal-apple-darwin
+            bundles: src-tauri/target/universal-apple-darwin/release/bundle
+          # La plus ancienne image : l'app tourne sur les distributions aussi récentes
+          # ou plus récentes que celle qui la compile (glibc).
+          - name: linux
+            runner: ubuntu-22.04
+            bundles: src-tauri/target/release/bundle
+    defaults:
+      run:
+        shell: bash
+    # Actions figées par empreinte : ce job a accès à la clé de signature.
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dépendances système de Tauri
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libsoup-3.0-dev \
+            libdbus-1-dev patchelf file xdg-utils xvfb dbus-x11
+
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          targets: ${{ matrix.name == 'macos' && 'x86_64-apple-darwin,aarch64-apple-darwin' || '' }}
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - name: Build
+        if: ${{ !inputs.signed }}
+        run: npx tauri build ${{ matrix.target && format('--target {0}', matrix.target) }} --config src-tauri/tauri.local.conf.json
+
+      - name: Build signé
+        if: ${{ inputs.signed }}
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: npx tauri build ${{ matrix.target && format('--target {0}', matrix.target) }}
+
+      - name: Rassembler les installeurs
+        run: node scripts/release-assets.mjs collect "${{ matrix.bundles }}" installers
+
+      - name: Installer et lancer (Windows)
+        if: matrix.name == 'windows'
+        run: |
+          MSYS_NO_PATHCONV=1 ./installers/*-setup.exe /S
+          bash scripts/smoke-test.sh "$(cygpath "$LOCALAPPDATA")/Solo CRM/solo-crm.exe"
+
+      - name: Installer et lancer (macOS)
+        if: matrix.name == 'macos'
+        run: |
+          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/dmg" installers/*.dmg
+          cp -R "$RUNNER_TEMP/dmg/Solo CRM.app" /Applications/
+          codesign --verify --deep --strict "/Applications/Solo CRM.app"
+          lipo -archs "/Applications/Solo CRM.app/Contents/MacOS/solo-crm"
+          bash scripts/smoke-test.sh "/Applications/Solo CRM.app/Contents/MacOS/solo-crm"
+
+      - name: Installer et lancer (Linux)
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get install -y ./installers/*.deb
+          xvfb-run -a dbus-run-session -- bash scripts/smoke-test.sh solo-crm
+          chmod +x installers/*.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a dbus-run-session -- bash scripts/smoke-test.sh ./installers/*.AppImage
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: installers-${{ matrix.name }}
+          path: installers
+          if-no-files-found: error
+          overwrite: true

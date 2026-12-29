@@ -6,7 +6,7 @@
 //! Chaque message lance `agy --print=<message>` en stream-json, depuis un
 //! dossier de travail propre à l'app qui contient :
 //! - `AGENTS.md` : notre prompt système (règle toujours active) ;
-//! - `.agents/mcp_config.json` : le serveur MCP de l'app (`solo-crm.exe
+//! - `.agents/mcp_config.json` : le serveur MCP de l'app (`solo-crm
 //!   --mcp-server`, voir mcp.rs) avec les outils en lecture seule de tools.rs.
 //!
 //! Les permissions de la session (`--settings`) autorisent ces outils et
@@ -23,18 +23,22 @@ use std::sync::Mutex;
 use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter, State};
 
-use super::cli::no_window;
+use super::cli::{no_window, search_dirs};
 #[cfg(windows)]
 use super::cli::new_console;
+#[cfg(not(windows))]
+use super::cli::run_install_script;
 use super::{tools, CANCEL, EVENT};
 use crate::db::*;
 use crate::mail::env;
 
-/// Chemin de agy.exe imposé dans les paramètres (facultatif).
+/// Chemin de agy imposé dans les paramètres (facultatif).
 pub const AGY_PATH_KEY: &str = "AGY_CLI_PATH";
 /// Modèle Antigravity (voir `agy models`) ; vide = celui par défaut.
 pub const AGY_MODEL_KEY: &str = "ASSISTANT_AGY_MODEL";
 const SERVER: &str = "solocrm";
+#[cfg(not(windows))]
+const INSTALL_SH: &str = "curl -fsSL https://antigravity.google/cli/install.sh | bash";
 #[cfg(windows)]
 const INSTALL_PS1: &str = "irm https://antigravity.google/cli/install.ps1 | iex";
 
@@ -60,9 +64,7 @@ pub fn find_agy() -> Option<PathBuf> {
     if let Some(h) = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map(PathBuf::from) {
         candidates.push(h.join(".local").join("bin").join(exe_name()));
     }
-    if let Some(path) = std::env::var_os("PATH") {
-        candidates.extend(std::env::split_paths(&path).map(|d| d.join(exe_name())));
-    }
+    candidates.extend(search_dirs().into_iter().map(|d| d.join(exe_name())));
     candidates.into_iter().find(|p| p.is_file())
 }
 
@@ -94,7 +96,7 @@ pub fn assistant_agy_status() -> Value {
     agy_status()
 }
 
-/// Lance l'installeur officiel d'Antigravity dans une fenêtre PowerShell visible.
+/// Lance l'installeur officiel d'Antigravity (fenêtre PowerShell visible sous Windows).
 #[tauri::command(async)]
 pub fn assistant_agy_install() -> R<()> {
     #[cfg(windows)]
@@ -110,7 +112,7 @@ pub fn assistant_agy_install() -> R<()> {
     }
     #[cfg(not(windows))]
     {
-        Err("Installation automatique disponible sous Windows uniquement : curl -fsSL https://antigravity.google/cli/install.sh | bash".into())
+        run_install_script(INSTALL_SH)
     }
 }
 
@@ -131,7 +133,7 @@ pub fn assistant_agy_login() -> R<()> {
     }
     #[cfg(not(windows))]
     {
-        Command::new(exe).arg("login").spawn().map_err(|e| format!("Impossible de lancer la connexion : {e}"))?;
+        no_window(&mut Command::new(exe)).arg("login").spawn().map_err(|e| format!("Impossible de lancer la connexion : {e}"))?;
     }
     Ok(())
 }

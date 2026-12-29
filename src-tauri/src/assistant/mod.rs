@@ -1,7 +1,7 @@
 //! Assistant Claude intégré : conversation avec l'API Messages d'Anthropic
 //! (https://api.anthropic.com/v1/messages), sans Claude Code ni serveur
 //! intermédiaire. La clé API est saisie dans Paramètres > Assistant et rangée
-//! dans le Gestionnaire d'identifiants Windows (voir secrets.rs).
+//! dans le coffre du système (voir secrets.rs).
 //!
 //! Déroulé d'un tour : l'interface envoie tout l'historique (format de l'API,
 //! blocs de réflexion compris, à renvoyer tels quels) ; le backend appelle
@@ -27,7 +27,7 @@ use tauri::{AppHandle, Emitter, State};
 use crate::db::*;
 use crate::mail::env;
 
-/// Clé API (secret, coffre Windows).
+/// Clé API (secret, coffre du système).
 pub const API_KEY: &str = "ANTHROPIC_API_KEY";
 /// Modèle choisi dans les paramètres (facultatif).
 pub const MODEL_KEY: &str = "ASSISTANT_MODEL";

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 const OPTIONS: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
   { value: "light", label: "Clair", icon: Sun },
   { value: "dark", label: "Sombre", icon: Moon },
-  { value: "system", label: "Comme Windows", icon: Monitor },
+  { value: "system", label: "Comme le système", icon: Monitor },
 ]
 
 /** Petite fenêtre de l'application dans une palette, en clair ou en sombre. */

@@ -30,7 +30,9 @@ mail-parser = "0.11"
 reqwest = { version = "0.12", default-features = false, features = ["native-tls", "json", "blocking", "multipart"] }
 base64 = "0.22"
 dotenvy = "0.15"
-keyring = { version = "3", features = ["windows-native"] }
+# Un coffre par système. Sans la fonctionnalité du système, keyring utilise un faux
+# coffre en mémoire, sans erreur, et les mots de passe seraient perdus à la fermeture.
+keyring = { version = "3", features = ["windows-native", "apple-native", "sync-secret-service", "crypto-rust"] }
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
 tauri-plugin-single-instance = "2"
