@@ -13,6 +13,7 @@ import { assistantName, getAssistantStatus } from "@/app/actions/assistant"
 import { resetConversation, sendMessage, useAssistant, type PageContext } from "@/lib/assistant-store"
 import { setAssistantPanelOpen, setAssistantPanelWidth, toggleAssistantPanel, useAssistantPanel } from "@/lib/assistant-panel"
 import { usePageData } from "@/lib/data"
+import { shortcutLabel } from "@/lib/platform"
 import { cn } from "@/lib/utils"
 
 const SHORTCUT = "j"
@@ -128,7 +129,7 @@ function Launcher({ unread, busy }: { unread: boolean; busy: boolean }) {
         </button>
       </TooltipTrigger>
       <TooltipContent side="left">
-        Assistant <span className="ml-1 opacity-60">Ctrl+J</span>
+        Assistant <span className="ml-1 opacity-60">{shortcutLabel("J")}</span>
       </TooltipContent>
     </Tooltip>
   )

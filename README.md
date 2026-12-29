@@ -1,7 +1,8 @@
 # Solo CRM
 
 CRM de bureau pour indépendants et micro-entrepreneurs français : contacts, devis,
-factures, suivi URSSAF et e-mails, dans une seule application Windows. Les données
+factures, suivi URSSAF et e-mails, dans une seule application
+pour Windows, macOS et Linux. Les données
 restent sur votre ordinateur, dans une base SQLite.
 
 ![Tableau de bord de Solo CRM](docs/images/tableau-de-bord.png)
@@ -27,20 +28,46 @@ restent sur votre ordinateur, dans une base SQLite.
 
 ## Installer
 
-Téléchargez `Solo-CRM_x.y.z_x64-setup.exe` depuis la
-[dernière version](https://github.com/Sutsikii/solo-crm/releases/latest) et lancez-le.
+Téléchargez le fichier de votre système depuis la
+[dernière version](https://github.com/Sutsikii/solo-crm/releases/latest).
 L'application propose ensuite elle-même ses mises à jour.
+
+| Système | Fichier |
+| --- | --- |
+| Windows 10 et 11 | `Solo-CRM_x.y.z_x64-setup.exe` |
+| macOS 12 ou plus récent (Apple Silicon et Intel) | `Solo-CRM_x.y.z_universal.dmg` |
+| Ubuntu 22.04, Debian 12 ou plus récents | `Solo-CRM_x.y.z_amd64.deb` |
+| Fedora, openSUSE | `Solo-CRM_x.y.z_x86_64.rpm` |
+| Autres Linux (x86_64) | `Solo-CRM_x.y.z_amd64.AppImage`, à rendre exécutable |
+
+**macOS** : l'application n'est pas validée par Apple (il faut un compte développeur
+payant), donc macOS bloque sa première ouverture. Glissez-la dans Applications, essayez
+de l'ouvrir, puis allez dans Réglages Système > Confidentialité et sécurité et cliquez
+sur « Ouvrir quand même ». Après une mise à jour, macOS peut redemander l'accès au
+Trousseau.
+
+**Linux** : les mots de passe demandent un trousseau actif (GNOME Keyring, KWallet ou
+KeePassXC).
 
 ## Vos données
 
-Tout est enregistré dans `%APPDATA%\com.sutsiki.crm`, avec une copie de sauvegarde
-quotidienne. Les mots de passe et clés API sont rangés dans le Gestionnaire
-d'identifiants Windows. L'application n'envoie des données qu'aux services que vous
+Tout est enregistré sur votre ordinateur, avec une copie de sauvegarde quotidienne :
+
+- Windows : `%APPDATA%\com.sutsiki.crm`
+- macOS : `~/Library/Application Support/com.sutsiki.crm`
+- Linux : `~/.local/share/com.sutsiki.crm`
+
+Les mots de passe et clés API sont rangés dans le coffre du système : Gestionnaire
+d'identifiants Windows, Trousseau macOS ou trousseau Linux. L'application n'envoie des données qu'aux services que vous
 configurez : Gmail, l'assistant, Paperless-ngx.
 
 ## Compiler depuis les sources
 
-Prérequis : Windows, Node 22 ou plus, Rust stable, WebView2 (fourni avec Windows 11).
+Prérequis : Node 22 ou plus et Rust stable, plus selon le système :
+
+- Windows : WebView2 (fourni avec Windows 11) ;
+- macOS : `xcode-select --install` ;
+- Debian et Ubuntu : `sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libsoup-3.0-dev libdbus-1-dev patchelf`.
 
 ```sh
 npm install

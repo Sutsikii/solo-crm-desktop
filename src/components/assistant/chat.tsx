@@ -177,7 +177,7 @@ export function SetupCard({ status, compact }: { status: AssistantStatus | null 
               {status?.agy?.installed ? "Connecte Antigravity à ton compte Google" : "Installe Antigravity pour utiliser Gemini"}
             </p>
             <p className="mt-0.5 text-muted-foreground">
-              L’assistant passe par la CLI Antigravity de Google sur ce PC, avec ton compte Google. Tout se fait en deux clics depuis
+              L’assistant passe par la CLI Antigravity de Google sur cet ordinateur, avec ton compte Google. Tout se fait en deux clics depuis
               les paramètres.
             </p>
           </>
@@ -188,8 +188,8 @@ export function SetupCard({ status, compact }: { status: AssistantStatus | null 
             </p>
             <p className="mt-0.5 text-muted-foreground">
               {status?.cli?.installed
-                ? "L’assistant passe par Claude Code sur ce PC, avec ton abonnement Pro ou Max. La connexion se fait sur le site d’Anthropic, dans ton navigateur."
-                : "L’assistant passe par Claude Code sur ce PC, avec ton abonnement Pro ou Max : rien à payer en plus. Tout se fait en deux clics depuis les paramètres."}
+                ? "L’assistant passe par Claude Code sur cet ordinateur, avec ton abonnement Pro ou Max. La connexion se fait sur le site d’Anthropic, dans ton navigateur."
+                : "L’assistant passe par Claude Code sur cet ordinateur, avec ton abonnement Pro ou Max : rien à payer en plus. Tout se fait en deux clics depuis les paramètres."}
             </p>
           </>
         )}

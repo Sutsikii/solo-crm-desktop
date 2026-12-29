@@ -1,6 +1,6 @@
 //! Configuration modifiable depuis la page Paramètres : les réglages de
 //! crm.env (Gmail, synchro, sauvegardes, signalements) et le mot de passe
-//! d'application Gmail, rangé dans le Gestionnaire d'identifiants Windows.
+//! d'application Gmail, rangé dans le coffre du système.
 //!
 //! Les changements sont écrits dans crm.env et appliqués tout de suite à
 //! l'environnement du processus : le reste de l'app relit les variables à
@@ -115,16 +115,21 @@ pub struct ConfigInput {
     pub clear_paperless_token: bool,
 }
 
-/// Enregistre ou efface un secret : coffre Windows + environnement, jamais en clair dans crm.env.
+fn vault_error(e: keyring::Error) -> String {
+    let hint = if cfg!(target_os = "linux") { " (GNOME Keyring, KWallet ou KeePassXC doit être actif et déverrouillé)" } else { "" };
+    format!("{} inaccessible{hint} : {e}", secrets::VAULT)
+}
+
+/// Enregistre ou efface un secret : coffre du système + environnement, jamais en clair dans crm.env.
 fn apply_secret(path: &Path, key: &str, value: Option<&str>, clear: bool) -> R<()> {
     if clear {
-        secrets::delete(key).map_err(|e| format!("Coffre Windows : {e}"))?;
+        secrets::delete(key).map_err(vault_error)?;
         std::env::remove_var(key);
     } else if let Some(v) = value.map(str::trim).filter(|v| !v.is_empty()) {
         if v.contains(['\n', '\r']) {
             return Err(format!("{key} : une seule ligne attendue"));
         }
-        secrets::save(key, v).map_err(|e| format!("Coffre Windows : {e}"))?;
+        secrets::save(key, v).map_err(vault_error)?;
         std::env::set_var(key, v);
         set_in_file(path, key, "").s()?;
     }
@@ -166,11 +171,10 @@ pub fn save_app_config(handle: tauri::AppHandle, state: State<'_, AppState>, inp
     Ok(())
 }
 
-/// Ouvre le dossier de données (crm.db, crm.env, files/) dans l'Explorateur.
+/// Ouvre le dossier de données (crm.db, crm.env, files/) dans le gestionnaire de fichiers.
 #[tauri::command(async)]
 pub fn open_data_dir(state: State<'_, AppState>) -> R<()> {
-    std::process::Command::new("explorer").arg(&state.dir).spawn().s()?;
-    Ok(())
+    crate::open_folder(&state.dir)
 }
 
 #[cfg(test)]

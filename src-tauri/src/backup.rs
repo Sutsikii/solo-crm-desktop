@@ -253,17 +253,15 @@ pub fn backup_now(state: State<'_, AppState>) -> R<Value> {
 pub fn open_backup_dir(state: State<'_, AppState>) -> R<()> {
     let dir = backup_dir(&state.dir);
     std::fs::create_dir_all(&dir).s()?;
-    std::process::Command::new("explorer").arg(&dir).spawn().s()?;
-    Ok(())
+    crate::open_folder(&dir)
 }
 
-/// Ouvre le dossier du journal de l'application dans l'explorateur.
+/// Ouvre le dossier du journal de l'application dans le gestionnaire de fichiers.
 #[tauri::command(async)]
 pub fn open_log_dir(app: tauri::AppHandle) -> R<()> {
     let dir = app.path().app_log_dir().s()?;
     std::fs::create_dir_all(&dir).s()?;
-    std::process::Command::new("explorer").arg(&dir).spawn().s()?;
-    Ok(())
+    crate::open_folder(&dir)
 }
 
 #[cfg(test)]

@@ -1,11 +1,20 @@
-//! Secrets dans le Gestionnaire d'identifiants Windows plutôt qu'en clair dans
-//! crm.env. Au démarrage : une valeur saisie dans crm.env est rangée dans le
+//! Secrets dans le coffre du système plutôt qu'en clair dans crm.env :
+//! Gestionnaire d'identifiants Windows, Trousseau macOS, ou Secret Service sous
+//! Linux (GNOME Keyring, KWallet, KeePassXC). Au démarrage : une valeur saisie dans crm.env est rangée dans le
 //! coffre puis effacée du fichier ; sinon elle est relue depuis le coffre. Le
 //! reste de l'app continue de lire la variable d'environnement.
 
 use std::path::Path;
 
 const SERVICE: &str = "Solo CRM";
+/// Nom du coffre dans les messages.
+pub const VAULT: &str = if cfg!(windows) {
+    "Gestionnaire d'identifiants Windows"
+} else if cfg!(target_os = "macos") {
+    "Trousseau macOS"
+} else {
+    "trousseau du système"
+};
 /// Ancien nom de l'app : ses entrées sont reprises puis supprimées.
 const LEGACY_SERVICE: &str = "Next CRM";
 /// Variables protégées.
@@ -47,7 +56,7 @@ pub fn delete(key: &str) -> keyring::Result<()> {
 fn blank_in_file(path: &Path, key: &str) -> std::io::Result<()> {
     let text = std::fs::read_to_string(path)?;
     let prefix = format!("{key}=");
-    let note = format!("# {key} : stocké dans le Gestionnaire d'identifiants Windows (« {SERVICE} »). Saisir ici une nouvelle valeur pour la remplacer.");
+    let note = format!("# {key} : stocké dans le {VAULT} (« {SERVICE} »). Saisir ici une nouvelle valeur pour la remplacer.");
     let mut out = Vec::new();
     for line in text.lines() {
         if line.trim_start().starts_with(&prefix) {
@@ -75,7 +84,7 @@ pub fn load(config_path: &Path) {
                         log::warn!("[secrets] {key} rangé dans le coffre mais crm.env non nettoyé : {e}");
                     }
                 }
-                Err(e) => log::warn!("[secrets] {key} : coffre Windows indisponible ({e}), valeur laissée dans crm.env"),
+                Err(e) => log::warn!("[secrets] {key} : {VAULT} indisponible ({e}), valeur laissée dans crm.env"),
             },
             None => match entry(key).and_then(|e| e.get_password()) {
                 Ok(value) => std::env::set_var(key, value),
@@ -108,19 +117,21 @@ mod tests {
         assert!(text.contains("GMAIL_USER=moi@exemple.fr"));
         assert!(text.contains("GMAIL_FROM_NAME=\"X\""));
         assert!(!text.contains("abcd"));
-        assert_eq!(text.matches("Gestionnaire d'identifiants").count(), 1);
+        assert_eq!(text.matches(VAULT).count(), 1);
         assert!(text.lines().any(|l| l == "GMAIL_APP_PASSWORD="));
         let _ = std::fs::remove_file(path);
     }
 
-    /// Nécessite un coffre système (Gestionnaire d'identifiants Windows) : absent
-    /// des conteneurs Linux et de la CI. Lancer avec `cargo test -- --ignored`.
+    /// Nécessite un coffre système ouvert : absent des conteneurs Linux. La CI le
+    /// lance sous macOS, et sous Linux avec GNOME Keyring. Lancer avec `cargo test -- --ignored`.
     #[test]
-    #[ignore = "nécessite le coffre Windows"]
+    #[ignore = "nécessite un coffre système"]
     fn keyring_roundtrip() {
         let key = format!("TEST_{}", crate::db::new_id());
-        store(&key, "secret-value").unwrap();
-        assert_eq!(entry(&key).unwrap().get_password().unwrap(), "secret-value");
-        entry(&key).unwrap().delete_credential().unwrap();
+        save(&key, "secret-value").unwrap();
+        // Une nouvelle entrée relit la valeur : le coffre l'a vraiment gardée.
+        assert_eq!(read(&key).as_deref(), Some("secret-value"));
+        delete(&key).unwrap();
+        assert_eq!(read(&key), None);
     }
 }

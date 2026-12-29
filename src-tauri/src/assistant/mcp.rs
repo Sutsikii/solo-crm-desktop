@@ -1,4 +1,4 @@
-//! Serveur MCP (stdio) intégré à l'exécutable : `solo-crm.exe --mcp-server <dossier>`.
+//! Serveur MCP (stdio) intégré à l'exécutable : `solo-crm --mcp-server <dossier>`.
 //!
 //! Lancé par Claude Code en mode « abonnement Claude » (voir cli.rs) pour
 //! exposer les mêmes outils en lecture seule que le mode API (tools.rs).
@@ -21,7 +21,7 @@ pub const FLAG: &str = "--mcp-server";
 /// Point d'entrée du mode serveur MCP. Ne revient qu'à la fermeture de stdin.
 pub fn serve(dir: PathBuf) -> i32 {
     let _ = dotenvy::from_path(dir.join("crm.env"));
-    // Jeton Paperless (coffre Windows) pour les outils de recherche dans Paperless.
+    // Jeton Paperless (coffre du système) pour les outils de recherche dans Paperless.
     let token = crate::paperless::TOKEN_KEY;
     if crate::mail::env(token).is_none() {
         if let Some(value) = crate::secrets::read(token) {

@@ -1,4 +1,4 @@
-// Configuration de l'application (crm.env + coffre Windows), src-tauri/src/config.rs.
+// Configuration de l'application (crm.env + coffre du système), src-tauri/src/config.rs.
 import { call, mutate } from "@/lib/data"
 
 export type ConfigKey =

@@ -8,6 +8,7 @@ import "./palettes.css"
 import { installDesktopBridge, setNavigator } from "@/lib/desktop-bridge"
 import { initTheme } from "@/lib/theme"
 import { installErrorLogging } from "@/lib/log"
+import { PLATFORM } from "@/lib/platform"
 import MainLayout from "@/pages/layout"
 import { NotFound } from "@/pages/not-found"
 import Dashboard from "@/pages/dashboard"
@@ -35,6 +36,7 @@ const PaperlessPage = lazy(() => import("@/pages/paperless"))
 const AdminPage = lazy(() => import("@/pages/admin").then((m) => ({ default: m.AdminPage })))
 const AdminMailPage = lazy(() => import("@/pages/admin").then((m) => ({ default: m.AdminMailPage })))
 
+document.documentElement.dataset.platform = PLATFORM
 initTheme()
 installDesktopBridge()
 installErrorLogging()

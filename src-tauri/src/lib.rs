@@ -37,8 +37,8 @@ CRM_USER_EMAIL=
 
 # Gmail SMTP/IMAP (envoi des factures/devis, synchro des e-mails reçus).
 # Mot de passe d'application Google : myaccount.google.com/apppasswords
-# Au lancement suivant, le mot de passe est déplacé dans le Gestionnaire
-# d'identifiants Windows et effacé de ce fichier.
+# Au lancement suivant, le mot de passe est déplacé dans le coffre
+# du système et effacé de ce fichier.
 GMAIL_USER=
 GMAIL_APP_PASSWORD=
 GMAIL_FROM_NAME=
@@ -47,11 +47,11 @@ GMAIL_FROM_NAME=
 # MAIL_SYNC_INTERVAL_MINUTES=10
 
 # Sauvegarde quotidienne de la base (30 conservées). Par défaut :
-# OneDrive\\Solo CRM\\Sauvegardes, sinon le sous-dossier backups.
+# OneDrive\\Solo CRM\\Sauvegardes (Windows), sinon le sous-dossier backups.
 # CRM_BACKUP_DIR=
 
 # Assistant Claude (Paramètres > Assistant). La clé API est rangée dans le
-# Gestionnaire d'identifiants Windows, comme le mot de passe Gmail.
+# coffre du système, comme le mot de passe Gmail.
 ANTHROPIC_API_KEY=
 # ASSISTANT_MODEL=claude-opus-5-5
 # Mode : claude-code (abonnement Claude via Claude Code installé), antigravity
@@ -59,7 +59,7 @@ ANTHROPIC_API_KEY=
 # ASSISTANT_MODE=claude-code
 
 # Paperless-ngx (Paramètres > Paperless) : adresse sur le réseau local, ex.
-# http://192.168.1.50:8000. Le jeton d'API est rangé dans le coffre Windows.
+# http://192.168.1.50:8000. Le jeton d'API est rangé dans le coffre du système.
 # PAPERLESS_URL=
 PAPERLESS_TOKEN=
 ";
@@ -86,7 +86,6 @@ pub fn run_mcp_server_from_args() -> Option<i32> {
     Some(assistant::mcp::serve(std::path::PathBuf::from(dir)))
 }
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
 /// Coupe le remplissage automatique de WebView2 (Windows). Sinon il propose,
 /// dans n'importe quel champ dont la note d'activité, des valeurs déjà saisies
 /// ailleurs (prénom, nom…) et Entrée remplace le texte tapé par la suggestion.
@@ -107,7 +106,23 @@ fn disable_autofill(window: &tauri::WebviewWindow) {
 #[cfg(not(windows))]
 fn disable_autofill(_window: &tauri::WebviewWindow) {}
 
+/// Ouvre un dossier dans le gestionnaire de fichiers du système.
+pub(crate) fn open_folder(dir: &std::path::Path) -> db::R<()> {
+    #[cfg(windows)]
+    std::process::Command::new("explorer").arg(dir).spawn().map_err(|e| e.to_string())?;
+    #[cfg(not(windows))]
+    tauri_plugin_opener::open_path(dir, None::<&str>).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Pilote NVIDIA propriétaire sous Linux : WebKitGTK peut afficher une fenêtre
+    // vide avec son rendu DMA-BUF. Réglable en définissant soi-même la variable.
+    #[cfg(target_os = "linux")]
+    if std::path::Path::new("/proc/driver/nvidia/version").exists() && std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    }
     tauri::Builder::default()
         // Une seule instance : relancer l'application ramène la fenêtre déjà
         // ouverte au premier plan au lieu d'ouvrir une deuxième copie (deux
@@ -120,7 +135,7 @@ pub fn run() {
                 let _ = window.set_focus();
             }
         }))
-        // Journal : fichier solo-crm.log dans %LOCALAPPDATA%\com.sutsiki.crm\logs
+        // Journal : fichier solo-crm.log dans le dossier de journaux du système
         // (5 fichiers de 2 Mo au plus), plus la console en développement.
         .plugin(
             tauri_plugin_log::Builder::new()

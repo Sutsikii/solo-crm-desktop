@@ -5,13 +5,15 @@ import Link from "next/link"
 import { CircleCheck, X } from "lucide-react"
 import { createCard, getBoard } from "@/app/actions/board"
 import { useAction } from "@/components/board/use-action"
+import { PLATFORM } from "@/lib/platform"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 
 // Pas Ctrl+I ni Ctrl+E : l'éditeur de cahiers des charges s'en sert (italique, code).
 const SHORTCUT = "m"
-export const QUICK_IDEA_LABEL = "Ctrl+M"
+// Sur Mac, ⌘M réduit la fenêtre (menu du système) : c'est bien la touche Contrôle.
+export const QUICK_IDEA_LABEL = PLATFORM === "macos" ? "⌃M" : "Ctrl+M"
 const EVENT = "solo-crm:quick-idea"
 
 /** Ouvre le champ « Noter une idée ». */

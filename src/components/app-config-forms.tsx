@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { CheckCircle2, Download, FolderOpen, KeyRound, Loader2, LogIn, Orbit, RefreshCw, Send, ShieldCheck, Sparkles, Trash2 } from "lucide-react"
 import { openUrl } from "@tauri-apps/plugin-opener"
 import { getAppConfig, openDataDir, saveAppConfig, sendGmailTest, type AppConfig, type ConfigKey } from "@/app/actions/config"
+import { PLATFORM, VAULT_NAME } from "@/lib/platform"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
@@ -153,7 +154,7 @@ export function MailSettingsForm({ config }: { config: AppConfig }) {
         </div>
         <FieldDescription>
           <KeyRound className="inline size-3.5 mr-1 -mt-0.5" />
-          Rangé dans le Gestionnaire d&apos;identifiants Windows, jamais en clair. À créer sur{" "}
+          Rangé dans {VAULT_NAME}, jamais en clair. À créer sur{" "}
           <a href="https://myaccount.google.com/apppasswords" onClick={(e) => { e.preventDefault(); void openUrl("https://myaccount.google.com/apppasswords") }}>
             myaccount.google.com/apppasswords
           </a>{" "}
@@ -362,7 +363,7 @@ function CliSetup({ tool: toolId }: { tool: keyof typeof CLI_TOOLS }) {
               status.installed ? (
                 <>{tool.name} installé <span className="text-muted-foreground">{status.version?.replace(/\s*\(Claude Code\)\s*$/, "")}</span></>
               ) : (
-                <>{tool.name} n&apos;est pas installé sur ce PC</>
+                <>{tool.name} n&apos;est pas installé sur cet ordinateur</>
               ),
               !status.installed && (
                 <Button type="button" size="sm" onClick={() => void run("install")} disabled={busy !== null}>
@@ -402,7 +403,7 @@ function CliSetup({ tool: toolId }: { tool: keyof typeof CLI_TOOLS }) {
           <RefreshCw className={`size-3.5 mr-1 ${busy === "check" ? "animate-spin" : ""}`} />
           Vérifier
         </Button>
-        {busy === "install" && <span className="text-xs text-muted-foreground">Une fenêtre PowerShell installe {tool.name} (1 à 2 minutes).</span>}
+        {busy === "install" && <span className="text-xs text-muted-foreground">{PLATFORM === "windows" ? "Une fenêtre PowerShell installe" : "Installation de"} {tool.name} (1 à 2 minutes).</span>}
         {busy === "login" && <span className="text-xs text-muted-foreground">Termine la connexion dans le navigateur qui s&apos;est ouvert.</span>}
       </div>
       {toolId === "claude" && <ClaudeLoginProgress onDone={claudeLoggedIn} />}
@@ -535,7 +536,7 @@ export function AssistantSettingsForm({ config }: { config: AppConfig }) {
             </div>
             <FieldDescription>
               <KeyRound className="inline size-3.5 mr-1 -mt-0.5" />
-              Rangée dans le Gestionnaire d&apos;identifiants Windows, jamais en clair. À créer sur{" "}
+              Rangée dans {VAULT_NAME}, jamais en clair. À créer sur{" "}
               <a href={CONSOLE_KEYS_URL} onClick={(e) => { e.preventDefault(); void openUrl(CONSOLE_KEYS_URL) }}>
                 console.anthropic.com
               </a>{" "}
@@ -608,7 +609,7 @@ export function AdvancedSettingsForm({ config: initialConfig }: { config: AppCon
             id="backup-dir"
             value={values.CRM_BACKUP_DIR}
             onChange={(e) => set("CRM_BACKUP_DIR", e.target.value)}
-            placeholder="Par défaut : OneDrive\Solo CRM\Sauvegardes"
+            placeholder={PLATFORM === "windows" ? "Par défaut : OneDrive\\Solo CRM\\Sauvegardes" : "Par défaut : à côté des données de l'application"}
           />
           <FieldDescription>
             Utilisé actuellement : <span className="font-mono text-xs break-all">{config.backupDir}</span>
@@ -739,7 +740,7 @@ export function PaperlessSettingsForm({ config }: { config: AppConfig }) {
           </div>
           <FieldDescription>
             <KeyRound className="inline size-3.5 mr-1 -mt-0.5" />
-            Rangé dans le Gestionnaire d&apos;identifiants Windows, jamais en clair. Dans Paperless : menu du profil
+            Rangé dans {VAULT_NAME}, jamais en clair. Dans Paperless : menu du profil
             (en haut à droite) &gt; Mon profil &gt; Jeton d&apos;API.
           </FieldDescription>
         </Field>

@@ -147,6 +147,11 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* WebKit (macOS, Linux) affiche la date du jour dans un champ date vide, comme s'il
+     était rempli. WebView2 (Windows) montre « jj/mm/aaaa » : rien à changer. */
+  html:not([data-platform="windows"]) input[type="date"][value=""]:not(:focus)::-webkit-datetime-edit {
+    opacity: 0;
+  }
 }
 
 @layer utilities {
