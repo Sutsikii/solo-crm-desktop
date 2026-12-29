@@ -29,15 +29,30 @@ import { usePageData } from "@/lib/data"
 import { getReceivables, getRevenueSummary } from "@/app/actions/invoices"
 import { getRecentActivity } from "@/app/actions/activity"
 import { getRecentContacts } from "@/app/actions/contacts"
+import { getCompanySettings } from "@/app/actions/settings"
+import { getFiscalSettings } from "@/app/actions/fiscal"
+import { getAppConfig } from "@/app/actions/config"
+import { FirstStepsCard } from "@/components/first-steps-card"
+import { firstSteps } from "@/lib/first-steps"
+
+async function getFirstSteps() {
+  const [company, fiscal, config] = await Promise.all([getCompanySettings(), getFiscalSettings(), getAppConfig()])
+  return firstSteps({
+    companyName: company?.name,
+    siret: company?.siret,
+    fiscalSaved: fiscal !== null,
+    mailReady: Boolean(config.values.GMAIL_USER) && config.gmailPasswordSet,
+  })
+}
 
 export default function Page() {
   // Les blocs sont rendus ensemble, comme la page serveur.
   const data = usePageData(
-    () => Promise.all([getRevenueSummary(), getRecentActivity(10), getRecentContacts(), getReceivables(), getPendingQuotes(), getOpenTasks(), getRecurringDrafts(), getTrackedPeriods({ recentOnly: true })]),
+    () => Promise.all([getRevenueSummary(), getRecentActivity(10), getRecentContacts(), getReceivables(), getPendingQuotes(), getOpenTasks(), getRecurringDrafts(), getTrackedPeriods({ recentOnly: true }), getFirstSteps()]),
     []
   )
   if (!data) return <PageLoading />
-  const [stats, activity, contacts, receivables, pendingQuotes, tasks, recurringDrafts, urssaf] = data
+  const [stats, activity, contacts, receivables, pendingQuotes, tasks, recurringDrafts, urssaf, steps] = data
 
   return (
     <SidebarInset>
@@ -67,6 +82,7 @@ export default function Page() {
               {new Intl.DateTimeFormat("fr-FR", { dateStyle: "full" }).format(new Date())}
             </p>
           </div>
+          <FirstStepsCard steps={steps} />
           <RevenueStats stats={stats} />
           <UrssafCard items={pendingDeclarations(urssaf.periods)} />
           <TasksCard items={tasks} />

@@ -1,6 +1,6 @@
 [package]
 name = "solo-crm"
-version = "0.2.41"
+version = "0.2.42"
 description = "Solo CRM — application de bureau"
 license = "AGPL-3.0-only"
 repository = "https://github.com/Sutsikii/solo-crm-desktop"

@@ -42,7 +42,7 @@ export function EmailPreviewDialog({
         <DialogHeader>
           <DialogTitle>Aperçu de l&apos;e-mail</DialogTitle>
           <DialogDescription>
-            Modifie l&apos;objet et le texte si besoin, l&apos;aperçu se met à jour en direct.
+            Modifiez l&apos;objet et le texte si besoin, l&apos;aperçu se met à jour en direct.
           </DialogDescription>
         </DialogHeader>
 

@@ -289,8 +289,9 @@ pub fn delete_contact(state: State<'_, AppState>, id: String) -> R<()> {
     exec(&conn, "DELETE FROM contact WHERE id = ?", [&id])?;
     // Ses devis envoyés à Paperless y sont supprimés aussi.
     crate::paperless::nudge();
-    for key in keys {
-        let _ = std::fs::remove_file(state.files_dir().join(key));
+    let files = state.files_dir();
+    for path in keys.iter().filter_map(|key| crate::specs::document_path(&files, key)) {
+        let _ = std::fs::remove_file(path);
     }
     Ok(())
 }

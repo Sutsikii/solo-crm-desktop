@@ -59,8 +59,8 @@ export function QuoteLockNotice({
         <p className="flex items-center gap-2 text-sm">
           <Lock className="size-4 shrink-0 text-amber-600" />
           {accepted
-            ? "Devis accepté : son contenu est verrouillé. Pour une nouvelle offre, duplique-le."
-            : "Devis envoyé : son contenu est verrouillé, seul le statut change. Pour changer l'offre, duplique-le en nouveau devis."}
+            ? "Devis accepté : son contenu est verrouillé. Pour une nouvelle offre, dupliquez-le."
+            : "Devis envoyé : son contenu est verrouillé, seul le statut change. Pour changer l'offre, dupliquez-le en nouveau devis."}
         </p>
         <Button type="button" size="sm" variant="outline" onClick={() => setConfirmOpen(true)}>
           <LockOpen className="size-3.5 mr-1.5" />
@@ -78,8 +78,8 @@ export function QuoteLockNotice({
             <DialogDescription asChild>
               <div className="space-y-2 text-sm">
                 <p>
-                  Ton client a déjà reçu ce devis : c&apos;est cette version qui t&apos;engage
-                  {accepted ? ", et il l'a acceptée" : ""}. Si tu changes le prix ou le contenu, envoie-lui
+                  Votre client a déjà reçu ce devis : c&apos;est cette version qui vous engage
+                  {accepted ? ", et il l'a acceptée" : ""}. Si vous changez le prix ou le contenu, envoyez-lui
                   plutôt un nouveau devis (bouton « Dupliquer ») pour garder une trace claire de chaque offre.
                 </p>
                 <p>À n&apos;utiliser que pour corriger une erreur de saisie.</p>

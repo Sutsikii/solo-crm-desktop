@@ -49,7 +49,7 @@ export async function sendTestEmail() {
         kind: "TEST",
         to: TEST_RECIPIENT,
         subject: "Test d'envoi — Solo CRM",
-        html: `<p>Ceci est un e-mail de test envoyé depuis le CRM le ${new Date().toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })}.</p><p>Si tu reçois ce message, l'envoi via Gmail SMTP fonctionne correctement.</p>`,
+        html: `<p>Ceci est un e-mail de test envoyé depuis le CRM le ${new Date().toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })}.</p><p>Si vous recevez ce message, l'envoi via Gmail SMTP fonctionne correctement.</p>`,
       },
     })
   } finally {

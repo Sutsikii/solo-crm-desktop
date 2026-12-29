@@ -528,8 +528,8 @@ export function QuoteEditorPage({
             <DialogHeader>
               <DialogTitle>Devis accepté</DialogTitle>
               <DialogDescription>
-                Indique la date du « Bon pour accord » signé par ton client. Garde le devis signé dans les
-                documents du contact : c&apos;est ta preuve de commande.
+                Indiquez la date du « Bon pour accord » signé par votre client. Gardez le devis signé dans les
+                documents du contact : c&apos;est votre preuve de commande.
               </DialogDescription>
             </DialogHeader>
             <Field>
