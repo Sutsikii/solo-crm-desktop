@@ -100,7 +100,8 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
 
   macos:
-    runs-on: macos-latest
+    # Intel : les installeurs sont construits et lancés sur Apple Silicon (installers.yml).
+    runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4

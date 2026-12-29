@@ -113,14 +113,6 @@ jobs:
           lipo -archs "/Applications/Solo CRM.app/Contents/MacOS/solo-crm"
           bash scripts/smoke-test.sh "/Applications/Solo CRM.app/Contents/MacOS/solo-crm"
 
-      - name: TEMPORAIRE aperçu PDF macOS
-        if: matrix.name == 'macos'
-        continue-on-error: true
-        run: |
-          swiftc .github/tmp/mac.swift -o "$RUNNER_TEMP/pdf"
-          "$RUNNER_TEMP/pdf" .github/tmp/pdf.html installers/pdf.png
-          open -a "/Applications/Solo CRM.app"; sleep 12; screencapture -x installers/app.png || true
-
       - name: Installer et lancer (Linux)
         if: matrix.name == 'linux'
         run: |
