@@ -3966,7 +3966,7 @@ dependencies = [
 
 [[package]]
 name = "solo-crm"
-version = "0.2.42"
+version = "0.2.43"
 dependencies = [
  "base64 0.22.1",
  "chrono",
