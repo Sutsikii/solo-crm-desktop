@@ -44,8 +44,10 @@ jobs:
             runner: windows-latest
             bundles: src-tauri/target/release/bundle
           # Une seule app pour les Mac Apple Silicon et Intel.
+          # Machine Intel : GitHub manque souvent de machines Apple Silicon et annule
+          # le job après 15 minutes d'attente, ce qui bloque la publication.
           - name: macos
-            runner: macos-latest
+            runner: macos-26-intel
             target: universal-apple-darwin
             bundles: src-tauri/target/universal-apple-darwin/release/bundle
           # La plus ancienne image : l'app tourne sur les distributions aussi récentes
