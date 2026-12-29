@@ -168,7 +168,11 @@ export function InvoiceSheet({
               <FieldLabel>Statut</FieldLabel>
               <Select
                 value={status}
-                onValueChange={(v) => setStatus(v as SerializedInvoice["status"])}
+                onValueChange={(v) => {
+                  setStatus(v as SerializedInvoice["status"])
+                  // La date de paiement va avec le statut « Payée ».
+                  setPaidAt((d) => (v === "PAID" ? d || dayKey(new Date()) : ""))
+                }}
                 disabled={statusLocked}
               >
                 <SelectTrigger className="w-full">
@@ -319,7 +323,10 @@ export function InvoiceSheet({
                 <input
                   type="date"
                   value={paidAt}
-                  onChange={(e) => setPaidAt(e.target.value)}
+                  onChange={(e) => {
+                    setPaidAt(e.target.value)
+                    if (e.target.value) setStatus("PAID")
+                  }}
                   className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
                 />
               </Field>

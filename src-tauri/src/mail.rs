@@ -34,7 +34,7 @@ pub fn get_mail_sender() -> Value {
 /// journal pour ne pas réimporter ce mail depuis le dossier « Envoyés » de Gmail.
 fn smtp_send(to: &str, subject: &str, html: &str, attachment: Option<(&str, Vec<u8>)>) -> R<String> {
     let (Some(user), Some(pass)) = (env("GMAIL_USER"), env("GMAIL_APP_PASSWORD")) else {
-        return Err("GMAIL_USER / GMAIL_APP_PASSWORD manquants".into());
+        return Err("Messagerie non configurée : ajoutez votre adresse Gmail et son mot de passe d'application dans Paramètres > Messagerie.".into());
     };
     let from = Mailbox::new(env("GMAIL_FROM_NAME"), user.parse().s()?);
     let domain = user.rsplit('@').next().unwrap_or("localhost").to_string();

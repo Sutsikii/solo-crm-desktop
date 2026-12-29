@@ -443,6 +443,10 @@ pub fn lines_total(lines: Option<&Value>) -> f64 {
 
 // ── Utilisateur courant ─────────────────────────────────────────────────────
 
+/// Compte créé dans une base vide : valeurs provisoires, jamais montrées ni imprimées.
+const DEFAULT_NAME: &str = "Utilisateur";
+const DEFAULT_EMAIL: &str = "moi@localhost";
+
 /// Compte utilisé par l'application de bureau (mono-utilisateur, sans connexion) :
 /// CRM_USER_EMAIL s'il est défini, sinon le premier administrateur, sinon le
 /// premier compte. Une base vide reçoit un compte administrateur par défaut.
@@ -468,12 +472,12 @@ pub fn current_user(conn: &Connection) -> R<Obj> {
         .ok()
         .filter(|e| !e.trim().is_empty())
         .or_else(|| std::env::var("GMAIL_USER").ok().filter(|e| !e.trim().is_empty()))
-        .unwrap_or_else(|| "moi@localhost".into());
+        .unwrap_or_else(|| DEFAULT_EMAIL.into());
     exec(
         conn,
         "INSERT INTO \"user\" (id, name, email, emailVerified, role, plan, createdAt, updatedAt)
          VALUES (?1, ?2, ?3, 1, 'ADMIN', 'FREE', ?4, ?4)",
-        rusqlite::params![id, "Utilisateur", email, ts],
+        rusqlite::params![id, DEFAULT_NAME, email, ts],
     )?;
     row(conn, &format!("SELECT {COLS} FROM \"user\" WHERE id = ?"), [id])?.ok_or_else(|| "Non autorisé".into())
 }
@@ -506,10 +510,12 @@ pub fn issuer(conn: &Connection, user: &Obj) -> R<Value> {
     let activity = row(conn, "SELECT activityType FROM fiscal_settings WHERE userId = ?", [&uid])?
         .and_then(|f| get_str(&f, "activityType"));
     let pick = |k: &str| -> Value { c.get(k).cloned().filter(|v| !v.is_null()).unwrap_or(Value::Null) };
+    // Le nom est toujours un texte pour les PDF ; vide, l'app demande de le renseigner.
+    let empty = |k: &str| if k == "name" { Value::String(String::new()) } else { Value::Null };
     let or_user = |k: &str| -> Value {
         match c.get(k).and_then(|v| v.as_str()).filter(|s| !s.is_empty()) {
             Some(s) => Value::String(s.into()),
-            None => user.get(k).cloned().unwrap_or(Value::Null),
+            None => get_str(user, k).filter(|v| v != DEFAULT_NAME && v != DEFAULT_EMAIL).map_or(empty(k), Value::String),
         }
     };
     Ok(json!({

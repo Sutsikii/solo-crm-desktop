@@ -45,5 +45,7 @@ export async function getTrackedPeriods({ recentOnly = false } = {}) {
   const currentYear = new Date().getFullYear()
   const years = trackedYears(available, currentYear).filter((y) => !recentOnly || y >= currentYear - 1)
   const lists = await Promise.all(years.map((y) => getPaidInvoiceEntries(y)))
+  // Installation neuve : pas d'échéance inventée tant que rien n'est réglé ni encaissé.
+  if (!rawSettings && lists.every((l) => l.length === 0)) return { settings, periods: [] }
   return { settings, periods: years.flatMap((y, i) => trackPeriods(settings, y, lists[i], declarations)) }
 }

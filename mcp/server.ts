@@ -740,7 +740,7 @@ tool(
         vatTreatment: a.vatMention ? "FRANCHISE" : null,
         issuedAt,
         dueDate: a.dueDate ? dateIso(a.dueDate) : null,
-        paidAt: a.status === "PAID" ? now : null,
+        paidAt: a.status === "PAID" ? localDayIso() : null,
         contactId: a.contactId,
         userId,
         createdAt: now,

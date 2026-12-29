@@ -276,12 +276,22 @@ pub fn create_invoice(state: State<'_, AppState>, contact_id: String, data: Invo
     Ok(())
 }
 
+/// Date de paiement à enregistrer : elle va avec le statut « Payée », car le livre
+/// des recettes et le suivi fiscal comptent toute facture qui en porte une. Sans
+/// date saisie, on garde celle déjà connue, sinon le jour même.
+fn payment_date(data: &InvoiceInput, saved: Option<String>) -> R<Option<String>> {
+    if data.status != "PAID" {
+        return Ok(None);
+    }
+    Ok(Some(opt_date(&data.paid_at)?.or(saved).unwrap_or_else(today_iso)))
+}
+
 fn insert_invoice(conn: &mut Connection, contact_id: &str, data: InvoiceInput) -> R<String> {
     let uid = user_id(conn)?;
     if row(conn, "SELECT id FROM contact WHERE id = ? AND userId = ?", [contact_id, &uid])?.is_none() {
         return Err("Contact introuvable".into());
     }
-    let paid_at = opt_date(&data.paid_at)?;
+    let paid_at = payment_date(&data, None)?;
     let payment_method = if paid_at.is_some() { parse_payment_method(&data.payment_method)?.flatten() } else { None };
     let ts = now();
     let issued_at = opt_date(&data.issued_at)?.unwrap_or_else(today_iso);
@@ -359,11 +369,7 @@ fn apply_invoice_update(conn: &mut Connection, id: &str, data: InvoiceInput) -> 
 
     // Date de paiement : une facture payée garde la sienne quand le formulaire
     // n'en envoie pas (l'éditeur), sinon elle était effacée à chaque enregistrement.
-    let paid_at = if data.status == "PAID" {
-        Some(opt_date(&data.paid_at)?.or_else(|| get_str(&current, "paidAt")).unwrap_or_else(now))
-    } else {
-        opt_date(&data.paid_at)?
-    };
+    let paid_at = payment_date(&data, get_str(&current, "paidAt"))?;
     // Mode de règlement : gardé tant que la facture reste payée, effacé sinon.
     let payment_method = match (&paid_at, parse_payment_method(&data.payment_method)?) {
         (None, _) => None,
@@ -1092,6 +1098,27 @@ mod tests {
             delivery: None,
             payment_method: None,
         }
+    }
+
+    #[test]
+    fn payment_date_follows_the_paid_status() {
+        let (_db, mut conn, _uid) = setup();
+        let paid = |conn: &Connection, id: &str| get_str(&row(conn, "SELECT paidAt FROM invoice WHERE id = ?", [id]).unwrap().unwrap(), "paidAt");
+        let lines = [("Dev", 450.0, 2.0)];
+
+        // Créée « Payée » sans date : encaissée le jour même, sinon elle manquerait au livre des recettes.
+        let id = insert_invoice(&mut conn, "c1", input("PAID", "T", &lines)).unwrap();
+        assert_eq!(paid(&conn, &id), Some(today_iso()));
+
+        // Une date de paiement sans le statut « Payée » n'est pas un encaissement.
+        let mut data = input("SENT", "T", &lines);
+        data.paid_at = Some("2026-03-20".into());
+        let id = insert_invoice(&mut conn, "c1", data).unwrap();
+        assert_eq!(paid(&conn, &id), None);
+
+        // Passée « Payée » depuis l'éditeur, qui n'envoie pas de date : le jour local.
+        apply_invoice_update(&mut conn, &id, input("PAID", "T", &lines)).unwrap();
+        assert_eq!(paid(&conn, &id), Some(today_iso()));
     }
 
     #[test]

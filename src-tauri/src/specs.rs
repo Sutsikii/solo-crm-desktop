@@ -1,6 +1,8 @@
 //! Cahiers des charges et documents des contacts
 //! (app/actions/specifications.ts, app/actions/documents.ts, route d'upload).
 
+use std::path::{Component, Path, PathBuf};
+
 use rusqlite::{params, Connection};
 use serde_json::{json, Value};
 use tauri::ipc::{Request, Response};
@@ -256,8 +258,16 @@ pub fn read_document(state: State<'_, AppState>, document_id: String) -> R<Respo
             .ok_or("Document introuvable")?;
         get_str(&d, "key").unwrap_or_default()
     };
-    let bytes = std::fs::read(state.files_dir().join(&key)).map_err(|e| format!("Fichier illisible ({key}) : {e}"))?;
+    let path = document_path(&state.files_dir(), &key).ok_or("Document introuvable")?;
+    let bytes = std::fs::read(path).map_err(|e| format!("Fichier illisible ({key}) : {e}"))?;
     Ok(Response::new(bytes))
+}
+
+/// Chemin d'une clé dans le dossier des documents (nom relatif simple uniquement).
+pub(crate) fn document_path(files: &Path, key: &str) -> Option<PathBuf> {
+    let rel = Path::new(key);
+    let simple = !key.is_empty() && rel.components().all(|c| matches!(c, Component::Normal(_)));
+    simple.then(|| files.join(rel))
 }
 
 /// Extension du fichier envoyé, réduite à des lettres et chiffres : le nom
@@ -329,8 +339,8 @@ pub fn delete_contact_document(state: State<'_, AppState>, document_id: String) 
     let uid = user_id(&conn)?;
     let d = row(&conn, "SELECT key FROM contact_document WHERE id = ? AND userId = ?", [&document_id, &uid])?
         .ok_or("Document introuvable")?;
-    if let Some(key) = get_str(&d, "key") {
-        let _ = std::fs::remove_file(state.files_dir().join(key));
+    if let Some(path) = get_str(&d, "key").and_then(|key| document_path(&state.files_dir(), &key)) {
+        let _ = std::fs::remove_file(path);
     }
     exec(&conn, "DELETE FROM contact_document WHERE id = ?", [&document_id])?;
     Ok(())

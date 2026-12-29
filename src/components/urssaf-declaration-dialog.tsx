@@ -84,13 +84,13 @@ function DeclarationForm({ target, onDone }: { target: TrackedPeriod; onDone: ()
       <DialogHeader>
         <DialogTitle>Déclaration URSSAF · {target.shortLabel}</DialogTitle>
         <DialogDescription>
-          Note ici ce que tu as déclaré sur le site de l’Urssaf. Solo CRM n’envoie rien à ta place.
+          Notez ici ce que vous avez déclaré sur le site de l’Urssaf. Solo CRM n’envoie rien à votre place.
         </DialogDescription>
       </DialogHeader>
       {target.revenueChanged && existing && (
         <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
           Le chiffre d’affaires de la période est maintenant de {formatCurrency(target.brut)}, alors que{" "}
-          {formatCurrency(existing.revenue)} ont été déclarés. Vérifie s’il faut corriger ta déclaration à l’Urssaf.
+          {formatCurrency(existing.revenue)} ont été déclarés. Vérifiez s’il faut corriger votre déclaration à l’Urssaf.
         </p>
       )}
       <Field>

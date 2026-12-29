@@ -58,8 +58,8 @@ export function InvoiceLockNotice({
         <p className="flex items-center gap-2 text-sm">
           <Lock className="size-4 shrink-0 text-amber-600" />
           {paid
-            ? "Facture payée : elle est verrouillée. Pour la corriger, crée un avoir."
-            : "Facture émise : son contenu est verrouillé, seul le statut de règlement change. Pour la corriger, crée un avoir."}
+            ? "Facture payée : elle est verrouillée. Pour la corriger, créez un avoir."
+            : "Facture émise : son contenu est verrouillé, seul le statut de règlement change. Pour la corriger, créez un avoir."}
         </p>
         <Button type="button" size="sm" variant="outline" onClick={() => setConfirmOpen(true)}>
           <LockOpen className="size-3.5 mr-1.5" />
@@ -79,12 +79,12 @@ export function InvoiceLockNotice({
                 <p>
                   Une facture émise ne doit plus être modifiée : la loi impose de la corriger par un avoir,
                   puis d&apos;émettre une nouvelle facture si besoin. La modifier directement peut poser
-                  problème en cas de contrôle, car ton client a déjà reçu l&apos;ancienne version.
+                  problème en cas de contrôle, car votre client a déjà reçu l&apos;ancienne version.
                 </p>
                 {paid && (
                   <p>
-                    Elle est marquée <strong>payée</strong> : son montant compte déjà dans ton chiffre
-                    d&apos;affaires et tes déclarations URSSAF.
+                    Elle est marquée <strong>payée</strong> : son montant compte déjà dans votre chiffre
+                    d&apos;affaires et vos déclarations URSSAF.
                   </p>
                 )}
                 <p>
