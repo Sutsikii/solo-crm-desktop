@@ -1,0 +1,109 @@
+# Tests automatiques : à chaque pull request et à chaque push sur main.
+#   - TypeScript : vérification des types + tests Vitest (src/**/*.test.ts)
+#   - Rust : cargo test (src-tauri), sur une base SQLite temporaire, et clippy
+#   - Windows : compilation de l'app (le code propre à Windows n'est pas
+#     compilé sous Linux)
+#   - Factur-X : PDF d'exemple validés par Mustang (PDF/A-3 + EN 16931)
+# La release (release.yml) ne part que si ce workflow réussit sur main.
+# Lancer en local : `npm run lint`, `npm test` et `cd src-tauri && cargo test`.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  typescript:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Vitest
+        run: npm test
+
+  facturx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/mustang
+          key: mustang-2.27.0
+      - run: npm ci
+      - name: PDF Factur-X d'exemple
+        run: npx vitest run src/lib/facturx-pdf.test.tsx
+        env:
+          FACTURX_OUT: facturx-out
+      - name: Validation Mustang
+        run: bash scripts/validate-facturx.sh facturx-out
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: facturx-out
+          path: facturx-out
+
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dépendances système de Tauri
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libsoup-3.0-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: cargo test
+        working-directory: src-tauri
+        run: cargo test --locked
+      - name: clippy
+        working-directory: src-tauri
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      # tauri::generate_context! a besoin du dossier dist (contenu indifférent ici).
+      - name: Dossier dist
+        shell: bash
+        run: mkdir -p dist && echo '<!doctype html>' > dist/index.html
+      - name: cargo check (Windows)
+        working-directory: src-tauri
+        run: cargo check --locked --all-targets

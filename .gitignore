@@ -1,0 +1,16 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Données locales (base, documents, configuration avec secrets)
+*.db
+*.db-wal
+*.db-shm
+crm.env
+.env
+.env.*
+
+.DS_Store
+*.log
+facturx-out/

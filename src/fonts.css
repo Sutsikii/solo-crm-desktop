@@ -1,0 +1,8 @@
+/* Polices embarquées localement : Inter pour le texte, Geist Mono pour les numéros. */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/geist-mono";
+
+:root {
+  --font-inter: "Inter Variable";
+  --font-geist-mono: "Geist Mono Variable";
+}

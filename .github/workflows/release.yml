@@ -1,0 +1,135 @@
+# Publie automatiquement une nouvelle version de Solo CRM à chaque fusion sur main :
+# incrémente la version (patch), construit l'installeur Windows signé, puis crée
+# la release publique sur Sutsikii/solo-crm (installeur + latest.json), exactement
+# comme `npm run release`.
+#
+# Secrets du dépôt (Settings > Secrets and variables > Actions) :
+#   TAURI_SIGNING_PRIVATE_KEY           contenu de %USERPROFILE%\.tauri\solo-crm.key
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  son mot de passe (à omettre s'il n'y en a pas)
+#   RELEASE_TOKEN                       jeton GitHub avec Contents en écriture sur Sutsikii/solo-crm
+#
+# Pour publier en 0.3.0 plutôt qu'en patch : monter la version à la main dans la
+# PR (tauri.conf.json, Cargo.toml, package.json) ; elle sera gardée telle quelle.
+name: Release
+
+# Lancé quand le workflow Tests a réussi sur main (TypeScript, Rust, Factur-X,
+# compilation Windows) : une version ne part jamais avec des tests rouges.
+on:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# Une publication à la fois, dans l'ordre des fusions.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  # Sans les secrets de publication (fork, dépôt pas encore configuré), rien n'est
+  # publié et le workflow reste vert.
+  secrets:
+    # Le commit de version poussé par ce workflow ne relance rien (GITHUB_TOKEN),
+    # mais on garde ce garde-fou.
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+          (github.event.workflow_run.event == 'push' &&
+           github.event.workflow_run.conclusion == 'success' &&
+           !contains(github.event.workflow_run.head_commit.message, '[skip release]')) }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          missing=""
+          [ -n "$KEY" ] || missing="$missing TAURI_SIGNING_PRIVATE_KEY"
+          [ -n "$TOKEN" ] || missing="$missing RELEASE_TOKEN"
+          if [ -n "$missing" ]; then
+            echo "::warning::Pas de publication, secrets manquants :$missing (Settings > Secrets and variables > Actions)"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    needs: secrets
+    if: needs.secrets.outputs.ready == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      RELEASE_REPO: Sutsikii/solo-crm
+    # Actions figées par empreinte : ce job a accès à la clé de signature.
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Choisir la version
+        id: version
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          published=$(gh release list --repo "$RELEASE_REPO" --limit 1000 --json tagName --jq '.[].tagName' | tr '\n' ' ')
+          version=$(node scripts/bump-version.mjs $published)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version à publier : $version"
+
+      - name: Notes de version
+        run: |
+          last=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          range=${last:+$last..HEAD}
+          git log $range --no-merges --pretty='- %s' \
+            | grep -v -E '^- chore(\(release\))?: v[0-9]' \
+            | sed -E 's/^- [a-z]+(\([^)]*\))?!?: /- /' > "$RUNNER_TEMP/notes.md" || true
+          [ -s "$RUNNER_TEMP/notes.md" ] || echo "Solo CRM ${{ steps.version.outputs.version }}" > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
+      - name: Commiter la version sur main
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Version déjà à jour."
+          else
+            git commit -m "chore: v$VERSION [skip release]"
+            for i in 1 2 3; do
+              git push origin HEAD:main && break
+              git pull --rebase origin main
+            done
+          fi
+
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri
+
+      - name: Build signé et publication
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: node scripts/release.mjs "$(cat "$RUNNER_TEMP/notes.md")"

@@ -1,0 +1,71 @@
+{
+  "_comment": "Règles fiscales du micro-entrepreneur, lues par l'interface (src/lib/urssaf-rates.ts, micro-thresholds.ts, urssaf-deadlines.ts) et par Rust (src-tauri/src/urssaf.rs). Seul endroit à modifier lors d'une revalorisation. Sources : voir les commentaires de ces fichiers.",
+  "cotisationRates": {
+    "SALES": [
+      { "from": "2009-01-01", "rate": 12 },
+      { "from": "2013-01-01", "rate": 14 },
+      { "from": "2014-01-01", "rate": 14.1 },
+      { "from": "2015-01-01", "rate": 13.3 },
+      { "from": "2016-01-01", "rate": 13.4 },
+      { "from": "2017-04-01", "rate": 13.1 },
+      { "from": "2018-01-01", "rate": 12.8 },
+      { "from": "2022-10-01", "rate": 12.3 }
+    ],
+    "SERVICES": [
+      { "from": "2009-01-01", "rate": 21.3 },
+      { "from": "2013-01-01", "rate": 24.6 },
+      { "from": "2015-01-01", "rate": 22.9 },
+      { "from": "2016-01-01", "rate": 23.1 },
+      { "from": "2017-04-01", "rate": 22.7 },
+      { "from": "2018-01-01", "rate": 22 },
+      { "from": "2022-10-01", "rate": 21.2 }
+    ],
+    "LIBERAL": [
+      { "from": "2009-01-01", "rate": 18.3 },
+      { "from": "2013-01-01", "rate": 21.3 },
+      { "from": "2014-01-01", "rate": 23.3 },
+      { "from": "2015-01-01", "rate": 22.9 },
+      { "from": "2017-04-01", "rate": 22.5 },
+      { "from": "2018-01-01", "rate": 22 },
+      { "from": "2022-10-01", "rate": 21.1 },
+      { "from": "2024-07-01", "rate": 23.1 },
+      { "from": "2025-01-01", "rate": 24.6 },
+      { "from": "2026-01-01", "rate": 25.6 }
+    ],
+    "LIBERAL_CIPAV": [
+      { "from": "2009-01-01", "rate": 18.3 },
+      { "from": "2013-01-01", "rate": 21.3 },
+      { "from": "2014-01-01", "rate": 23.3 },
+      { "from": "2015-01-01", "rate": 22.9 },
+      { "from": "2017-04-01", "rate": 22.5 },
+      { "from": "2018-01-01", "rate": 22 },
+      { "from": "2021-06-14", "rate": 22.2 },
+      { "from": "2022-10-01", "rate": 21.2 },
+      { "from": "2024-07-01", "rate": 23.2 }
+    ]
+  },
+  "cfp": { "from": "2011-01-01", "sales": 0.1, "services": 0.1, "artisan": 0.3, "liberal": 0.2 },
+  "versementLiberatoire": { "sales": 1, "services": 1.7, "liberal": 2.2 },
+  "microThresholds": [
+    {
+      "from": 2026,
+      "to": 2028,
+      "SERVICES": { "plafond": 83600, "tva": 37500, "tvaMajore": 41250 },
+      "SALES": { "plafond": 203100, "tva": 85000, "tvaMajore": 93500 }
+    },
+    {
+      "from": 2025,
+      "to": 2025,
+      "SERVICES": { "plafond": 77700, "tva": 37500, "tvaMajore": 41250 },
+      "SALES": { "plafond": 188700, "tva": 85000, "tvaMajore": 93500 }
+    },
+    {
+      "from": 2023,
+      "to": 2024,
+      "SERVICES": { "plafond": 77700, "tva": 36800, "tvaMajore": 39100 },
+      "SALES": { "plafond": 188700, "tva": 91900, "tvaMajore": 101000 }
+    }
+  ],
+  "urssafNoPostpone": ["2026-10-31"],
+  "urssafTrackedFrom": "2026-12-22"
+}

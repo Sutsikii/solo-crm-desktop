@@ -1,0 +1,234 @@
+/* Palettes de couleurs (Paramètres › Apparence), reprises de xdll. À charger après
+   globals.css, qui garde « Papier », la palette d'origine.
+
+   L'attribut data-palette est posé sur <html>, et sur les aperçus des paramètres :
+   un élément avec data-palette seul montre la version claire, avec en plus la classe
+   `dark` la version sombre, quel que soit le mode de l'application.
+
+   Contrastes vérifiés par src/lib/palettes.test.ts : texte 7:1, texte discret,
+   boutons et étiquettes 4,5:1. Pour ajouter une palette : ses deux blocs ici et une
+   ligne dans src/lib/palettes.ts. */
+
+[data-palette]:not([data-palette="papier"]) {
+  --background: var(--p-page);
+  --foreground: var(--p-text);
+  --card: var(--p-card);
+  --card-foreground: var(--p-text);
+  --popover: var(--p-raised);
+  --popover-foreground: var(--p-text);
+  --primary: var(--p-accent);
+  --primary-foreground: var(--p-on-accent);
+  --secondary: var(--p-sunken);
+  --secondary-foreground: var(--p-text);
+  --muted: var(--p-sunken);
+  --muted-foreground: var(--p-faint);
+  --accent: var(--p-hover);
+  --accent-foreground: var(--p-text);
+  --border: var(--p-line);
+  --input: var(--p-line-strong);
+  --ring: var(--p-accent);
+  --tag: var(--p-accent-soft);
+  --tag-foreground: var(--p-link);
+  --tag-border: color-mix(in srgb, var(--p-accent) 30%, transparent);
+  --sidebar: var(--p-frame);
+  --sidebar-foreground: var(--p-muted);
+  --sidebar-primary: var(--p-accent);
+  --sidebar-primary-foreground: var(--p-on-accent);
+  --sidebar-accent: var(--p-raised);
+  --sidebar-accent-foreground: var(--p-text);
+  --sidebar-border: var(--p-line);
+  --sidebar-ring: var(--p-accent);
+}
+
+/* Cacao : papier chaud le jour, cacao la nuit */
+[data-palette="cacao"] {
+  --p-frame: #f1eadf;
+  --p-page: #fffbf5;
+  --p-card: #fffdf9;
+  --p-raised: #fffdf9;
+  --p-sunken: #f3ece1;
+  --p-hover: #ede5d9;
+  --p-line: #e9dfd1;
+  --p-line-strong: #dacdbb;
+  --p-text: #2a211b;
+  --p-muted: #54483e;
+  --p-faint: #6c5f53;
+  --p-accent: #b5532b;
+  --p-accent-soft: #f8e6da;
+  --p-on-accent: #fffbf5;
+  --p-link: #7a3313;
+}
+.dark[data-palette="cacao"] {
+  --p-frame: #14110d;
+  --p-page: #17130f;
+  --p-card: #1f1a16;
+  --p-raised: #28221c;
+  --p-sunken: #28221c;
+  --p-hover: #332a22;
+  --p-line: #332a22;
+  --p-line-strong: #45392e;
+  --p-text: #f2e9de;
+  --p-muted: #bfb2a3;
+  --p-faint: #a39688;
+  --p-accent: #e8955f;
+  --p-accent-soft: #3a2416;
+  --p-on-accent: #17130f;
+  --p-link: #f2a77c;
+}
+
+/* Neutre : gris francs, accent bleu */
+[data-palette="neutre"] {
+  --p-frame: #f1f1f3;
+  --p-page: #ffffff;
+  --p-card: #ffffff;
+  --p-raised: #ffffff;
+  --p-sunken: #f4f4f5;
+  --p-hover: #ececef;
+  --p-line: #e4e4e7;
+  --p-line-strong: #d4d4d8;
+  --p-text: #18181b;
+  --p-muted: #3f3f46;
+  --p-faint: #5f5f68;
+  --p-accent: #2563eb;
+  --p-accent-soft: #e3ebfd;
+  --p-on-accent: #ffffff;
+  --p-link: #1d4ed8;
+}
+.dark[data-palette="neutre"] {
+  --p-frame: #0b0b0d;
+  --p-page: #0f0f11;
+  --p-card: #18181b;
+  --p-raised: #222226;
+  --p-sunken: #222226;
+  --p-hover: #2a2a2f;
+  --p-line: #2a2a2f;
+  --p-line-strong: #3a3a41;
+  --p-text: #f4f4f5;
+  --p-muted: #b4b4bb;
+  --p-faint: #9a9aa3;
+  --p-accent: #6b9bff;
+  --p-accent-soft: #1c2a4a;
+  --p-on-accent: #0f0f11;
+  --p-link: #8ab4ff;
+}
+
+/* Nord : bleus froids */
+[data-palette="nord"] {
+  --p-frame: #e5e9f0;
+  --p-page: #f6f8fb;
+  --p-card: #fbfcfd;
+  --p-raised: #fbfcfd;
+  --p-sunken: #eceff4;
+  --p-hover: #e1e6ee;
+  --p-line: #d8dee9;
+  --p-line-strong: #c4ccda;
+  --p-text: #242933;
+  --p-muted: #373e4c;
+  --p-faint: #4c566a;
+  --p-accent: #36618f;
+  --p-accent-soft: #d9e3ef;
+  --p-on-accent: #ffffff;
+  --p-link: #2f5680;
+}
+.dark[data-palette="nord"] {
+  --p-frame: #292e39;
+  --p-page: #2e3440;
+  --p-card: #343b49;
+  --p-raised: #3b4252;
+  --p-sunken: #3b4252;
+  --p-hover: #434c5e;
+  --p-line: #434c5e;
+  --p-line-strong: #4c566a;
+  --p-text: #eceff4;
+  --p-muted: #d8dee9;
+  --p-faint: #bcc4d2;
+  --p-accent: #88c0d0;
+  --p-accent-soft: #3d4b5e;
+  --p-on-accent: #2e3440;
+  --p-link: #9fd0de;
+  /* Fond nettement plus clair que les autres palettes sombres : les couleurs d'état
+     y montent d'un cran pour rester lisibles. */
+  --destructive: #ffa2a2;
+  --color-red-400: #ffa2a2;
+  --color-purple-300: #e9d4ff;
+  --color-purple-400: #dab2ff;
+  --color-sky-300: #b8e6fe;
+  --color-sky-400: #74d4ff;
+  --color-blue-400: #8ec5ff;
+  --color-rose-300: #ffccd3;
+  --color-rose-400: #ffa1ad;
+  --color-violet-400: #c4b4ff;
+  --color-indigo-400: #a3b3ff;
+}
+
+/* Catppuccin : Latte le jour, Mocha la nuit, accent mauve */
+[data-palette="catppuccin"] {
+  --p-frame: #e6e9ef;
+  --p-page: #f8f9fb;
+  --p-card: #fcfcfd;
+  --p-raised: #fcfcfd;
+  --p-sunken: #eff1f5;
+  --p-hover: #e6e9ef;
+  --p-line: #dce0e8;
+  --p-line-strong: #ccd0da;
+  --p-text: #2f3146;
+  --p-muted: #41445c;
+  --p-faint: #5c5f77;
+  --p-accent: #8839ef;
+  --p-accent-soft: #ece3fc;
+  --p-on-accent: #ffffff;
+  --p-link: #6a1fd6;
+}
+.dark[data-palette="catppuccin"] {
+  --p-frame: #181825;
+  --p-page: #1e1e2e;
+  --p-card: #232334;
+  --p-raised: #2a2b3d;
+  --p-sunken: #2a2b3d;
+  --p-hover: #313244;
+  --p-line: #313244;
+  --p-line-strong: #45475a;
+  --p-text: #cdd6f4;
+  --p-muted: #bac2de;
+  --p-faint: #9ca2bb;
+  --p-accent: #cba6f7;
+  --p-accent-soft: #3b2f52;
+  --p-on-accent: #1e1e2e;
+  --p-link: #cba6f7;
+}
+
+/* Tokyo Night : indigo, accent bleu */
+[data-palette="tokyo"] {
+  --p-frame: #dcdee6;
+  --p-page: #f0f1f5;
+  --p-card: #f6f7fa;
+  --p-raised: #f6f7fa;
+  --p-sunken: #e6e7ed;
+  --p-hover: #dcdee6;
+  --p-line: #cfd2dd;
+  --p-line-strong: #babfcf;
+  --p-text: #1c2440;
+  --p-muted: #2f3858;
+  --p-faint: #4a5478;
+  --p-accent: #2e59c4;
+  --p-accent-soft: #d3def5;
+  --p-on-accent: #ffffff;
+  --p-link: #2a54b8;
+}
+.dark[data-palette="tokyo"] {
+  --p-frame: #16161e;
+  --p-page: #1a1b26;
+  --p-card: #1f2030;
+  --p-raised: #24283b;
+  --p-sunken: #24283b;
+  --p-hover: #292e42;
+  --p-line: #292e42;
+  --p-line-strong: #3b4261;
+  --p-text: #c0caf5;
+  --p-muted: #b0b8dc;
+  --p-faint: #929bc3;
+  --p-accent: #7aa2f7;
+  --p-accent-soft: #25304f;
+  --p-on-accent: #1a1b26;
+  --p-link: #7aa2f7;
+}

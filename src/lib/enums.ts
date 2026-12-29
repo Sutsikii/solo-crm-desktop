@@ -1,0 +1,16 @@
+// Énumérations du schéma (équivalent de app/generated/prisma/enums).
+export type UserRole = "ADMIN" | "USER"
+export type ContactStatus = "LEAD" | "PROSPECT" | "CLIENT" | "INACTIVE"
+export type ContactType = "INDIVIDUAL" | "COMPANY"
+export type ContactEventType = "NOTE" | "STATUS_CHANGE" | "CREATED" | "EMAIL_SENT" | "EMAIL_RECEIVED" | "QUOTE_STATUS"
+export type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE"
+export type InvoiceStatus = "DRAFT" | "SENT" | "PAID" | "OVERDUE" | "CANCELLED"
+export type InvoiceType = "STANDARD" | "DEPOSIT" | "BALANCE" | "CREDIT_NOTE"
+export type BillingType = "ONE_TIME" | "RECURRING"
+export type RecurringInterval = "MONTHLY" | "QUARTERLY" | "SEMIANNUAL" | "ANNUAL"
+export type DepositType = "FIXED" | "PERCENTAGE"
+export type QuoteStatus = "DRAFT" | "SENT" | "ACCEPTED" | "REJECTED" | "EXPIRED"
+export type EmailStatus = "SENT" | "FAILED" | "DRAFT"
+export type EmailKind = "INVOICE" | "QUOTE" | "TEST" | "CUSTOM" | "GMAIL" | "REMINDER"
+/** Mode de règlement d'un encaissement (livre des recettes) ; null = non renseigné. */
+export type PaymentMethod = "TRANSFER" | "CHECK" | "CARD" | "CASH" | "DIRECT_DEBIT" | "ONLINE" | "OTHER"
